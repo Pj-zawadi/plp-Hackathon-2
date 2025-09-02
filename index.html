@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Farmstead</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4e9;
+            background-image: url('https://images.unsplash.com/photo-1549419134-9273295f543e?q=80&w=2940&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .container {
+            max-width: 900px;
+            margin: 2rem auto;
+            padding: 1.5rem;
+            background-color: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            border-radius: 1.5rem;
+        }
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 50;
+        }
+        .nav-link {
+            cursor: pointer;
+            padding: 0.5rem 1rem;
+            border-radius: 9999px;
+            transition-property: background-color, color;
+            transition-duration: 200ms;
+            font-weight: 500;
+        }
+        .nav-link.active {
+            background-color: #d1d5db;
+            color: #1f2937;
+        }
+        .logo {
+            font-size: 2.5rem;
+            line-height: 1;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+    <div id="app-container" class="container space-y-8">
+
+        <!-- Initial loading state -->
+        <div id="loading-state" class="flex flex-col items-center justify-center text-center p-12">
+            <svg class="animate-spin h-12 w-12 text-gray-500 mb-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
+            <p class="text-xl font-medium">Initializing app...</p>
+        </div>
+
+        <!-- Login/Registration View -->
+        <div id="auth-view" class="flex flex-col items-center justify-center text-center p-12">
+            <div class="flex items-center space-x-4 mb-2 cursor-pointer" onclick="window.location.reload();">
+                <span class="logo">&#127807;</span>
+                <h1 class="text-4xl font-bold text-gray-900">The Farmstead</h1>
+            </div>
+            <p class="text-gray-600 mb-6 italic">Fresh connections, local flavors.</p>
+
+            <div id="login-form" class="space-y-4 w-full max-w-sm">
+                <input type="text" id="login-username" placeholder="Username" class="w-full p-3 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-lime-500">
+                <input type="password" id="login-password" placeholder="Password" class="w-full p-3 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-lime-500">
+                <button id="login-button" class="w-full px-6 py-3 bg-lime-600 text-white font-semibold rounded-full shadow-lg hover:bg-lime-700 transition duration-300 transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lime-500">
+                    Log In
+                </button>
+                <p id="login-message" class="text-sm mt-2 text-center"></p>
+                <button id="switch-to-register" class="w-full text-sm text-lime-600 hover:underline">Don't have an account? Register</button>
+            </div>
+
+            <div id="register-form" class="hidden space-y-4 w-full max-w-sm">
+                <input type="text" id="register-username" placeholder="Username" class="w-full p-3 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-lime-500">
+                <input type="password" id="register-password" placeholder="Password" class="w-full p-3 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-lime-500">
+                <div class="flex items-center space-x-4">
+                    <p class="font-medium text-gray-700">I am a:</p>
+                    <label class="flex items-center">
+                        <input type="radio" name="role" value="customer" class="form-radio text-blue-600 h-5 w-5" checked>
+                        <span class="ml-2">Customer</span>
+                    </label>
+                    <label class="flex items-center">
+                        <input type="radio" name="role" value="farmer" class="form-radio text-lime-600 h-5 w-5">
+                        <span class="ml-2">Farmer</span>
+                    </label>
+                </div>
+                <button id="register-button" class="w-full px-6 py-3 bg-lime-600 text-white font-semibold rounded-full shadow-lg hover:bg-lime-700 transition duration-300 transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lime-500">
+                    Register
+                </button>
+                <p id="register-message" class="text-sm mt-2 text-center"></p>
+                <button id="switch-to-login" class="w-full text-sm text-lime-600 hover:underline">Already have an account? Log In</button>
+            </div>
+        </div>
+
+        <!-- Customer Portal -->
+        <div id="customer-portal" class="hidden space-y-8">
+            <header class="flex items-center justify-between border-b pb-4 mb-4">
+                <div class="flex items-center space-x-4 cursor-pointer" onclick="window.location.reload();">
+                    <span class="logo">&#127807;</span>
+                    <h1 class="text-3xl font-bold text-gray-900">The Farmstead</h1>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <p class="text-sm text-gray-500">User: <span id="customer-user-display" class="font-mono bg-gray-200 text-gray-700 px-2 py-1 rounded-md">...</span></p>
+                    <div id="cart-icon-container" class="relative cursor-pointer" onclick="document.getElementById('cart-modal').style.display='flex'">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-gray-600 hover:text-gray-800 transition duration-150" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2m7.9 0l.9 3m-9.6 0A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4m.863 4.415A4.95 4.95 0 0011 16h3a4.95 4.95 0 00-3.137-4.585z"></path>
+                        </svg>
+                        <span id="cart-item-count" class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">0</span>
+                    </div>
+                    <button id="logout-button-customer" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-full text-sm font-semibold hover:bg-gray-300 transition duration-200">Log Out</button>
+                </div>
+            </header>
+            <nav class="flex items-center justify-center space-x-4 mb-8 bg-gray-200 p-2 rounded-full shadow-inner">
+                <span id="nav-products-customer" class="nav-link active">Products</span>
+                <span id="nav-news-customer" class="nav-link">Agri-News</span>
+            </nav>
+
+            <!-- Products Section -->
+            <section id="products-section" class="space-y-6">
+                <h2 class="text-2xl font-semibold text-gray-800 flex items-center">
+                    Available Products
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 ml-2 text-lime-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M17 16l-4-4-4 4"></path>
+                    </svg>
+                </h2>
+                <div id="products-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <p class="text-center text-gray-500">Loading products...</p>
+                </div>
+            </section>
+            
+            <!-- Agri-News Section -->
+            <section id="agri-news-customer" class="hidden space-y-6">
+                <h2 class="text-2xl font-semibold text-gray-800 flex items-center">
+                    Agri-News Feed
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 ml-2 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 20a1 1 0 01-1-1v-6a1 1 0 00-1-1H7a1 1 0 00-1 1v6a1 1 0 01-1 1H3a1 1 0 01-1-1V5a2 2 0 012-2h16a2 2 0 012 2v14a1 1 0 01-1 1h-2z"></path>
+                    </svg>
+                </h2>
+                <div id="feed-list-customer" class="space-y-4 max-h-96 overflow-y-auto pr-2">
+                    <p class="text-center text-gray-500">Loading feed...</p>
+                </div>
+            </section>
+        </div>
+        
+        <!-- Farmer Portal -->
+        <div id="farmer-portal" class="hidden space-y-8">
+            <header class="flex items-center justify-between border-b pb-4 mb-4">
+                <div class="flex items-center space-x-4 cursor-pointer" onclick="window.location.reload();">
+                    <span class="logo">&#127807;</span>
+                    <h1 class="text-3xl font-bold text-gray-900">The Farmstead</h1>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <p class="text-sm text-gray-500">User: <span id="farmer-user-display" class="font-mono bg-gray-200 text-gray-700 px-2 py-1 rounded-md">...</span></p>
+                    <button id="logout-button-farmer" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-full text-sm font-semibold hover:bg-gray-300 transition duration-200">Log Out</button>
+                </div>
+            </header>
+            <nav class="flex items-center justify-center space-x-4 mb-8 bg-gray-200 p-2 rounded-full shadow-inner">
+                <span id="nav-dashboard-farmer" class="nav-link active">Dashboard</span>
+                <span id="nav-add-product-farmer" class="nav-link">Add Product</span>
+                <span id="nav-news-farmer" class="nav-link">Agri-News</span>
+            </nav>
+
+            <!-- Farmer Dashboard -->
+            <section id="farmer-dashboard-section" class="space-y-6">
+                <h2 class="text-2xl font-semibold text-gray-800 flex items-center">
+                    Your Products Dashboard
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 ml-2 text-orange-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c1.657 0 3 .895 3 2s-1.343 2-3 2-3-.895-3-2 1.343-2 3-2zM9 12a3 3 0 116 0V5a2 2 0 012-2h-2a2 2 0 01-2 2v7zM15 12a3 3 0 10-6 0V5a2 2 0 00-2 2v5h-2a2 2 0 00-2 2v2h12v-2a2 2 0 00-2-2h-2V5a2 2 0 00-2-2h-2a2 2 0 00-2 2v7z"></path>
+                    </svg>
+                </h2>
+                <div id="farmer-products-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <p class="text-center text-gray-500">Loading your products...</p>
+                </div>
+            </section>
+
+            <!-- Add Product Section -->
+            <section id="add-product-section" class="hidden space-y-6">
+                <h2 class="text-2xl font-semibold text-gray-800 flex items-center">
+                    Add a New Product
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 ml-2 text-lime-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                    </svg>
+                </h2>
+                <div class="space-y-4 bg-yellow-50 p-6 rounded-lg shadow-inner">
+                    <input type="text" id="add-product-name" placeholder="Product Name" class="w-full p-3 rounded-md border border-gray-300">
+                    <select id="add-product-category" class="w-full p-3 rounded-md border border-gray-300 bg-white focus:outline-none focus:ring-2 focus:ring-lime-500">
+                        <option value="">Select Category</option>
+                        <option value="Vegetables">Vegetables</option>
+                        <option value="Fruits">Fruits</option>
+                        <option value="Dairy">Dairy</option>
+                        <option value="Grains">Grains</option>
+                        <option value="Herbs">Herbs</option>
+                        <option value="Meats">Meats</option>
+                        <option value="Other">Other</option>
+                    </select>
+                    <input type="number" id="add-product-price" placeholder="Price (e.g., 2.50)" step="0.01" class="w-full p-3 rounded-md border border-gray-300">
+                    <input type="text" id="add-product-image" placeholder="Image URL (Optional)" class="w-full p-3 rounded-md border border-gray-300">
+                    <textarea id="add-product-description" placeholder="Product Description" class="w-full p-3 rounded-md border border-gray-300"></textarea>
+                    <button id="add-product-btn" class="w-full px-6 py-3 bg-lime-600 text-white font-semibold rounded-full shadow-lg hover:bg-lime-700 transition duration-300">
+                        Add Product
+                    </button>
+                    <p id="add-product-message" class="text-sm mt-2 text-center"></p>
+                </div>
+            </section>
+
+            <!-- Agri-News Section -->
+            <section id="agri-news-farmer" class="hidden space-y-6">
+                <h2 class="text-2xl font-semibold text-gray-800 flex items-center">
+                    Agri-News Feed
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 ml-2 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 20a1 1 0 01-1-1v-6a1 1 0 00-1-1H7a1 1 0 00-1 1v6a1 1 0 01-1 1H3a1 1 0 01-1-1V5a2 2 0 012-2h16a2 2 0 012 2v14a1 1 0 01-1 1h-2z"></path>
+                    </svg>
+                </h2>
+                <div id="feed-list-farmer" class="space-y-4 max-h-96 overflow-y-auto pr-2">
+                    <p class="text-center text-gray-500">Loading feed...</p>
+                </div>
+            </section>
+        </div>
+
+        <!-- Cart Modal -->
+        <div id="cart-modal" class="modal">
+            <div class="bg-white p-8 rounded-lg shadow-xl w-full max-w-md relative">
+                <h2 class="text-2xl font-bold mb-4">Your Cart</h2>
+                <button class="absolute top-4 right-4 text-gray-500 hover:text-gray-800" onclick="document.getElementById('cart-modal').style.display='none'">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+                <div id="cart-items" class="space-y-4">
+                    <p class="text-center text-gray-500" id="cart-empty-message">Your cart is empty.</p>
+                </div>
+                <div class="flex justify-between items-center mt-6 pt-4 border-t border-gray-200">
+                    <span class="text-xl font-bold">Total:</span>
+                    <span class="text-xl font-bold" id="cart-total">$0.00</span>
+                </div>
+                <div class="mt-6 flex justify-end space-x-2">
+                    <button id="clear-cart-btn" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-full text-sm font-semibold hover:bg-gray-300 transition duration-200">Clear Cart</button>
+                    <button id="checkout-btn" class="px-4 py-2 bg-lime-500 text-white rounded-full text-sm font-semibold hover:bg-lime-600 transition duration-200">Checkout</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Product Details Modal -->
+        <div id="product-details-modal" class="modal">
+            <div class="bg-white p-8 rounded-lg shadow-xl w-full max-w-lg relative">
+                <button class="absolute top-4 right-4 text-gray-500 hover:text-gray-800" onclick="document.getElementById('product-details-modal').style.display='none'">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+                <h2 id="product-details-name" class="text-2xl font-bold mb-2"></h2>
+                <p id="product-details-farmer" class="text-gray-500 mb-1"></p>
+                <div id="product-details-rating" class="flex items-center space-x-1 mb-4"></div>
+                <img id="product-details-image" src="" alt="Product Image" class="w-full h-48 object-cover rounded-lg mb-4">
+                <p id="product-details-description" class="text-gray-700 mb-4"></p>
+                <p id="product-details-price" class="text-lg font-bold text-gray-800 mb-4"></p>
+
+                <div id="reviews-section" class="mt-8 border-t pt-4">
+                    <h3 class="text-xl font-semibold mb-2">Customer Reviews</h3>
+                    <div id="reviews-list" class="max-h-60 overflow-y-auto pr-2">
+                        <p class="text-center text-gray-500">No reviews yet. Be the first!</p>
+                    </div>
+                </div>
+
+                <div id="add-review-section" class="mt-6">
+                    <h3 class="text-xl font-semibold mb-2">Leave a Review</h3>
+                    <div class="flex items-center mb-2 space-x-2">
+                        <p>Your Rating:</p>
+                        <div id="rating-stars" class="flex">
+                            <svg class="w-6 h-6 text-gray-400 cursor-pointer hover:text-yellow-400 transition" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.286 3.963a1 1 0 00.95.69h4.175c.969 0 1.371 1.24.588 1.81l-3.376 2.45a1 1 0 00-.364 1.118l1.287 3.963c.3.921-.755 1.688-1.54 1.118l-3.376-2.45a1 1 0 00-1.176 0l-3.376 2.45c-.784.57-1.839-.197-1.54-1.118l1.287-3.963a1 1 0 00-.364-1.118L2.05 9.39c-.783-.57-.38-1.81.588-1.81h4.175a1 1 0 00.95-.69l1.286-3.963z"></path></svg>
+                            <svg class="w-6 h-6 text-gray-400 cursor-pointer hover:text-yellow-400 transition" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.286 3.963a1 1 0 00.95.69h4.175c.969 0 1.371 1.24.588 1.81l-3.376 2.45a1 1 0 00-.364 1.118l1.287 3.963c.3.921-.755 1.688-1.54 1.118l-3.376-2.45a1 1 0 00-1.176 0l-3.376 2.45c-.784.57-1.839-.197-1.54-1.118l1.287-3.963a1 1 0 00-.364-1.118L2.05 9.39c-.783-.57-.38-1.81.588-1.81h4.175a1 1 0 00.95-.69l1.286-3.963z"></path></svg>
+                            <svg class="w-6 h-6 text-gray-400 cursor-pointer hover:text-yellow-400 transition" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.286 3.963a1 1 0 00.95.69h4.175c.969 0 1.371 1.24.588 1.81l-3.376 2.45a1 1 0 00-.364 1.118l1.287 3.963c.3.921-.755 1.688-1.54 1.118l-3.376-2.45a1 1 0 00-1.176 0l-3.376 2.45c-.784.57-1.839-.197-1.54-1.118l1.287-3.963a1 1 0 00-.364-1.118L2.05 9.39c-.783-.57-.38-1.81.588-1.81h4.175a1 1 0 00.95-.69l1.286-3.963z"></path></svg>
+                            <svg class="w-6 h-6 text-gray-400 cursor-pointer hover:text-yellow-400 transition" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.286 3.963a1 1 0 00.95.69h4.175c.969 0 1.371 1.24.588 1.81l-3.376 2.45a1 1 0 00-.364 1.118l1.287 3.963c.3.921-.755 1.688-1.54 1.118l-3.376-2.45a1 1 0 00-1.176 0l-3.376 2.45c-.784.57-1.839-.197-1.54-1.118l1.287-3.963a1 1 0 00-.364-1.118L2.05 9.39c-.783-.57-.38-1.81.588-1.81h4.175a1 1 0 00.95-.69l1.286-3.963z"></path></svg>
+                            <svg class="w-6 h-6 text-gray-400 cursor-pointer hover:text-yellow-400 transition" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.286 3.963a1 1 0 00.95.69h4.175c.969 0 1.371 1.24.588 1.81l-3.376 2.45a1 1 0 00-.364 1.118l1.287 3.963c.3.921-.755 1.688-1.54 1.118l-3.376-2.45a1 1 0 00-1.176 0l-3.376 2.45c-.784.57-1.839-.197-1.54-1.118l1.287-3.963a1 1 0 00-.364-1.118L2.05 9.39c-.783-.57-.38-1.81.588-1.81h4.175a1 1 0 00.95-.69l1.286-3.963z"></path></svg>
+                        </div>
+                    </div>
+                    <input type="hidden" id="review-rating-input">
+                    <textarea id="review-comment-input" placeholder="Write your review here..." rows="3" class="w-full p-3 rounded-md border border-gray-300"></textarea>
+                    <button id="submit-review-btn" class="w-full px-6 py-3 bg-yellow-500 text-white font-semibold rounded-full shadow-lg hover:bg-yellow-600 transition duration-300">Submit Review</button>
+                    <p id="review-message" class="text-sm mt-2 text-center"></p>
+                </div>
+
+                <button class="px-4 py-2 bg-blue-500 text-white rounded-full text-sm font-semibold hover:bg-blue-600 transition duration-200" onclick="document.getElementById('product-details-modal').style.display='none'">Close</button>
+            </div>
+        </div>
+
+
+    <script>
+        // Global variables and constants for the app
+        const BASE_URL = 'http://127.0.0.1:5000';
+        const IMAGE_PLACEHOLDER = 'https://placehold.co/400x300/d1d5db/4b5563?text=No+Image';
+        let isLoggedIn = false;
+        let currentUserId = '';
+        let currentUserRole = '';
+        let currentUsername = '';
+        let timerId;
+        let selectedProductId = null;
+        let cart = [];
+
+        // DOM elements
+        const loadingState = document.getElementById('loading-state');
+        const authView = document.getElementById('auth-view');
+        const customerPortal = document.getElementById('customer-portal');
+        const farmerPortal = document.getElementById('farmer-portal');
+
+        const loginForm = document.getElementById('login-form');
+        const registerForm = document.getElementById('register-form');
+        const loginUsernameInput = document.getElementById('login-username');
+        const loginPasswordInput = document.getElementById('login-password');
+        const loginButton = document.getElementById('login-button');
+        const registerUsernameInput = document.getElementById('register-username');
+        const registerPasswordInput = document.getElementById('register-password');
+        const registerRoles = document.querySelectorAll('input[name="role"]');
+        const registerButton = document.getElementById('register-button');
+        const loginMessage = document.getElementById('login-message');
+        const registerMessage = document.getElementById('register-message');
+        const switchToRegisterBtn = document.getElementById('switch-to-register');
+        const switchToLoginBtn = document.getElementById('switch-to-login');
+
+        const customerUserDisplay = document.getElementById('customer-user-display');
+        const farmerUserDisplay = document.getElementById('farmer-user-display');
+        const logoutButtonCustomer = document.getElementById('logout-button-customer');
+        const logoutButtonFarmer = document.getElementById('logout-button-farmer');
+        
+        // Navigation elements
+        const navLinksCustomer = {
+            products: document.getElementById('nav-products-customer'),
+            news: document.getElementById('nav-news-customer')
+        };
+        const navLinksFarmer = {
+            dashboard: document.getElementById('nav-dashboard-farmer'),
+            addProduct: document.getElementById('nav-add-product-farmer'),
+            news: document.getElementById('nav-news-farmer')
+        };
+        
+        // Customer portal elements
+        const productsSection = document.getElementById('products-section');
+        const productsList = document.getElementById('products-list');
+        const agriNewsCustomerSection = document.getElementById('agri-news-customer');
+        const feedListCustomer = document.getElementById('feed-list-customer');
+
+        const cartItemCount = document.getElementById('cart-item-count');
+        const cartItemsList = document.getElementById('cart-items');
+        const cartEmptyMessage = document.getElementById('cart-empty-message');
+        const cartTotalDisplay = document.getElementById('cart-total');
+        const clearCartBtn = document.getElementById('clear-cart-btn');
+        const checkoutBtn = document.getElementById('checkout-btn');
+
+        // Product details modal elements
+        const productDetailsModal = document.getElementById('product-details-modal');
+        const productDetailsName = document.getElementById('product-details-name');
+        const productDetailsFarmer = document.getElementById('product-details-farmer');
+        const productDetailsRating = document.getElementById('product-details-rating');
+        const productDetailsImage = document.getElementById('product-details-image');
+        const productDetailsDescription = document.getElementById('product-details-description');
+        const productDetailsPrice = document.getElementById('product-details-price');
+        const reviewsList = document.getElementById('reviews-list');
+        const addReviewSection = document.getElementById('add-review-section');
+        const reviewRatingStars = document.getElementById('rating-stars').children;
+        const reviewRatingInput = document.getElementById('review-rating-input');
+        const reviewCommentInput = document.getElementById('review-comment-input');
+        const submitReviewBtn = document.getElementById('submit-review-btn');
+        const reviewMessage = document.getElementById('review-message');
+
+        // Farmer portal elements
+        const farmerDashboardSection = document.getElementById('farmer-dashboard-section');
+        const farmerProductsList = document.getElementById('farmer-products-list');
+        const addProductSection = document.getElementById('add-product-section');
+        const addProductName = document.getElementById('add-product-name');
+        const addProductCategory = document.getElementById('add-product-category');
+        const addProductPrice = document.getElementById('add-product-price');
+        const addProductImage = document.getElementById('add-product-image');
+        const addProductDescription = document.getElementById('add-product-description');
+        const addProductBtn = document.getElementById('add-product-btn');
+        const addProductMessage = document.getElementById('add-product-message');
+        const agriNewsFarmerSection = document.getElementById('agri-news-farmer');
+        const feedListFarmer = document.getElementById('feed-list-farmer');
+
+
+        // Utility function to set status messages with a timeout
+        function setStatusMessage(element, message, isError = false) {
+            element.textContent = message;
+            element.className = `text-sm mt-2 text-center ${isError ? 'text-red-500' : 'text-lime-500'}`;
+            clearTimeout(timerId);
+            timerId = setTimeout(() => element.textContent = '', 5000);
+        }
+
+        // Authentication and UI logic
+        switchToRegisterBtn.addEventListener('click', () => {
+            loginForm.classList.add('hidden');
+            registerForm.classList.remove('hidden');
+            loginMessage.textContent = '';
+        });
+
+        switchToLoginBtn.addEventListener('click', () => {
+            registerForm.classList.add('hidden');
+            loginForm.classList.remove('hidden');
+            registerMessage.textContent = '';
+        });
+
+        loginButton.addEventListener('click', async () => {
+            const username = loginUsernameInput.value.trim();
+            const password = loginPasswordInput.value.trim();
+            if (!username || !password) {
+                setStatusMessage(loginMessage, "Please enter both username and password.", true);
+                return;
+            }
+            try {
+                const response = await fetch(`${BASE_URL}/api/auth`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                const result = await response.json();
+                if (response.ok) {
+                    setStatusMessage(loginMessage, result.message, false);
+                    currentUserId = result.userId;
+                    currentUserRole = result.role;
+                    currentUsername = username;
+                    isLoggedIn = true;
+                    updateUI();
+                } else {
+                    setStatusMessage(loginMessage, result.message, true);
+                }
+            } catch (error) {
+                console.error("Error during login:", error);
+                setStatusMessage(loginMessage, "An error occurred. Please try again.", true);
+            }
+        });
+
+        registerButton.addEventListener('click', async () => {
+            const username = registerUsernameInput.value.trim();
+            const password = registerPasswordInput.value.trim();
+            const role = document.querySelector('input[name="role"]:checked').value;
+            if (!username || !password || !role) {
+                setStatusMessage(registerMessage, "Please fill all fields.", true);
+                return;
+            }
+            try {
+                const response = await fetch(`${BASE_URL}/api/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password, role })
+                });
+                const result = await response.json();
+                if (response.ok) {
+                    setStatusMessage(registerMessage, result.message, false);
+                    registerUsernameInput.value = '';
+                    registerPasswordInput.value = '';
+                    switchToLoginBtn.click();
+                } else {
+                    setStatusMessage(registerMessage, result.message, true);
+                }
+            } catch (error) {
+                console.error("Error during registration:", error);
+                setStatusMessage(registerMessage, "An error occurred. Please try again.", true);
+            }
+        });
+
+        function handleLogout() {
+            isLoggedIn = false;
+            currentUserId = '';
+            currentUserRole = '';
+            currentUsername = '';
+            cart = [];
+            renderCart();
+            updateUI();
+        }
+
+        logoutButtonCustomer.addEventListener('click', handleLogout);
+        logoutButtonFarmer.addEventListener('click', handleLogout);
+
+        async function updateUI() {
+            loadingState.classList.add('hidden');
+            authView.classList.add('hidden');
+            customerPortal.classList.add('hidden');
+            farmerPortal.classList.add('hidden');
+            
+            if (isLoggedIn) {
+                if (currentUserRole === 'customer') {
+                    customerPortal.classList.remove('hidden');
+                    customerUserDisplay.textContent = currentUsername;
+                    showCustomerProducts();
+                    renderCart();
+                } else if (currentUserRole === 'farmer') {
+                    farmerPortal.classList.remove('hidden');
+                    farmerUserDisplay.textContent = currentUsername;
+                    showFarmerDashboard();
+                }
+            } else {
+                authView.classList.remove('hidden');
+            }
+        }
+        
+        // Navigation Handlers
+        function setActiveNavLink(navLinks, activeLink) {
+            Object.values(navLinks).forEach(link => {
+                link.classList.remove('active');
+            });
+            activeLink.classList.add('active');
+        }
+
+        // Customer navigation
+        function showCustomerProducts() {
+            productsSection.classList.remove('hidden');
+            agriNewsCustomerSection.classList.add('hidden');
+            setActiveNavLink(navLinksCustomer, navLinksCustomer.products);
+            renderProducts();
+        }
+        function showCustomerAgriNews() {
+            productsSection.classList.add('hidden');
+            agriNewsCustomerSection.classList.remove('hidden');
+            setActiveNavLink(navLinksCustomer, navLinksCustomer.news);
+            fetchAndRenderNews(feedListCustomer);
+        }
+        navLinksCustomer.products.addEventListener('click', showCustomerProducts);
+        navLinksCustomer.news.addEventListener('click', showCustomerAgriNews);
+
+        // Farmer navigation
+        function showFarmerDashboard() {
+            farmerDashboardSection.classList.remove('hidden');
+            addProductSection.classList.add('hidden');
+            agriNewsFarmerSection.classList.add('hidden');
+            setActiveNavLink(navLinksFarmer, navLinksFarmer.dashboard);
+            renderFarmerDashboard();
+        }
+        function showFarmerAddProduct() {
+            farmerDashboardSection.classList.add('hidden');
+            addProductSection.classList.remove('hidden');
+            agriNewsFarmerSection.classList.add('hidden');
+            setActiveNavLink(navLinksFarmer, navLinksFarmer.addProduct);
+        }
+        function showFarmerAgriNews() {
+            farmerDashboardSection.classList.add('hidden');
+            addProductSection.classList.add('hidden');
+            agriNewsFarmerSection.classList.remove('hidden');
+            setActiveNavLink(navLinksFarmer, navLinksFarmer.news);
+            fetchAndRenderNews(feedListFarmer);
+        }
+        navLinksFarmer.dashboard.addEventListener('click', showFarmerDashboard);
+        navLinksFarmer.addProduct.addEventListener('click', showFarmerAddProduct);
+        navLinksFarmer.news.addEventListener('click', showFarmerAgriNews);
+
+        // Agri-News Feed
+        async function fetchAndRenderNews(feedListElement) {
+            feedListElement.innerHTML = `<p class="text-center text-gray-500">Loading latest news...</p>`;
+            try {
+                // Simulating an API call for farming news
+                const response = await fetch(`${BASE_URL}/api/news`);
+                const newsItems = await response.json();
+                
+                feedListElement.innerHTML = '';
+                if (newsItems.length === 0) {
+                    feedListElement.innerHTML = `<p class="text-gray-500 text-center">No news available at the moment. Check back soon!</p>`;
+                } else {
+                    newsItems.forEach(item => {
+                        const newsElement = document.createElement('div');
+                        newsElement.className = "bg-white p-4 rounded-lg shadow-sm border-l-4 border-lime-400";
+                        newsElement.innerHTML = `
+                            <h4 class="font-bold text-lg">${item.title}</h4>
+                            <p class="text-sm text-gray-700">${item.content}</p>
+                            <p class="text-xs text-gray-500 mt-2">Source: <span class="font-mono">${item.source}</span></p>
+                        `;
+                        feedListElement.appendChild(newsElement);
+                    });
+                }
+            } catch (error) {
+                console.error("Failed to fetch news:", error);
+                feedListElement.innerHTML = `<p class="text-gray-500 text-center text-red-500">Failed to load news feed.</p>`;
+            }
+        }
+
+        // Farmer functionality
+        addProductBtn.addEventListener('click', async () => {
+            const name = addProductName.value.trim();
+            const category = addProductCategory.value;
+            const description = addProductDescription.value.trim();
+            const image_url = addProductImage.value.trim();
+            const price = parseFloat(addProductPrice.value);
+
+            // Removed the check for image_url to make it optional
+            if (!name || !category || !description || isNaN(price)) {
+                setStatusMessage(addProductMessage, "All product fields except image URL are required.", true);
+                return;
+            }
+
+            try {
+                const response = await fetch(`${BASE_URL}/api/products/add`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        name,
+                        category,
+                        description,
+                        image_url,
+                        price,
+                        farmerId: currentUserId
+                    })
+                });
+
+                const result = await response.json();
+                if (response.ok) {
+                    setStatusMessage(addProductMessage, result.message, false);
+                    addProductName.value = '';
+                    addProductCategory.value = '';
+                    addProductDescription.value = '';
+                    addProductPrice.value = '';
+                    addProductImage.value = '';
+                    renderFarmerDashboard();
+                } else {
+                    setStatusMessage(addProductMessage, result.message, true);
+                }
+            } catch (error) {
+                console.error("Failed to add product:", error);
+                setStatusMessage(addProductMessage, "An error occurred.", true);
+            }
+        });
+
+        // Function to toggle product stock status
+        async function toggleStockStatus(productId) {
+            try {
+                const response = await fetch(`${BASE_URL}/api/products/${productId}/toggle-stock`, {
+                    method: 'PUT',
+                });
+                const result = await response.json();
+                if (response.ok) {
+                    console.log(result.message);
+                    renderFarmerDashboard(); // Re-render the dashboard to show the updated status
+                    if (currentUserRole === 'customer') {
+                        renderProducts(); // Also update customer view
+                    }
+                } else {
+                    console.error("Failed to toggle stock status:", result.message);
+                }
+            } catch (error) {
+                console.error("An error occurred while toggling stock:", error);
+            }
+        }
+
+        async function renderFarmerDashboard() {
+            farmerProductsList.innerHTML = `<p class="text-center text-gray-500">Loading your products...</p>`;
+            try {
+                const response = await fetch(`${BASE_URL}/api/products`);
+                const allProducts = await response.json();
+                const farmerProducts = allProducts.filter(p => p.farmer_id == currentUserId);
+
+                farmerProductsList.innerHTML = '';
+                if (farmerProducts.length === 0) {
+                    farmerProductsList.innerHTML = `<p class="text-center text-gray-500">You have not added any products yet. Use the "Add Product" tab to get started!</p>`;
+                    return;
+                }
+
+                farmerProducts.forEach(product => {
+                    const ratingStars = '★'.repeat(Math.round(product.average_rating)) + '☆'.repeat(5 - Math.round(product.average_rating));
+                    const stockStatusText = product.is_out_of_stock ? 'Out of Stock' : 'In Stock';
+                    const stockButtonText = product.is_out_of_stock ? 'Mark In Stock' : 'Mark Out of Stock';
+                    const stockButtonClasses = product.is_out_of_stock ? 'bg-lime-500 hover:bg-lime-600' : 'bg-red-500 hover:bg-red-600';
+                    const imageUrl = product.image_url || IMAGE_PLACEHOLDER;
+                    
+                    const productElement = document.createElement('div');
+                    productElement.className = `bg-white p-4 rounded-lg shadow-md flex flex-col ${product.is_out_of_stock ? 'opacity-60 grayscale' : ''}`;
+                    productElement.innerHTML = `
+                        <div class="relative">
+                            <img src="${imageUrl}" onerror="this.src='${IMAGE_PLACEHOLDER}'" alt="${product.name}" class="w-full h-32 object-cover rounded-lg mb-4">
+                            <span class="absolute top-2 right-2 px-2 py-1 text-xs font-semibold rounded-full ${product.is_out_of_stock ? 'bg-red-500 text-white' : 'bg-lime-500 text-white'}">${stockStatusText}</span>
+                        </div>
+                        <h3 class="font-medium text-lg">${product.name}</h3>
+                        <p class="text-gray-600 text-sm mb-1">${product.category}</p>
+                        <p class="text-lg font-bold text-gray-800">$${product.price.toFixed(2)}</p>
+                        <div class="flex items-center space-x-1 text-yellow-500 mb-4">
+                            <span>${ratingStars}</span>
+                            <span class="text-sm text-gray-500">(${product.review_count} reviews)</span>
+                        </div>
+                        <div class="flex mt-auto space-x-2 pt-4">
+                            <button class="view-details-btn flex-1 px-4 py-2 bg-gray-200 text-gray-700 rounded-full text-sm font-semibold hover:bg-gray-300 transition duration-200" data-product-id="${product.id}">Details</button>
+                            <button class="stock-toggle-btn flex-1 px-4 py-2 text-white rounded-full text-sm font-semibold transition duration-200 ${stockButtonClasses}" data-product-id="${product.id}">
+                                ${stockButtonText}
+                            </button>
+                        </div>
+                    `;
+                    farmerProductsList.appendChild(productElement);
+                });
+                attachProductEventListeners();
+            } catch (error) {
+                console.error("Failed to fetch farmer products:", error);
+                farmerProductsList.innerHTML = `<p class="text-center text-red-500">Failed to load your products.</p>`;
+            }
+        }
+
+        // Customer functionality
+        async function renderProducts() {
+            productsList.innerHTML = `<p class="text-center text-gray-500">Loading products...</p>`;
+            try {
+                const response = await fetch(`${BASE_URL}/api/products`);
+                const products = await response.json();
+                productsList.innerHTML = '';
+                if (products.length === 0) {
+                    productsList.innerHTML = `<p class="text-center text-gray-500">No products available yet. Check back soon!</p>`;
+                    return;
+                }
+                products.forEach(product => {
+                    const ratingStars = '★'.repeat(Math.round(product.average_rating)) + '☆'.repeat(5 - Math.round(product.average_rating));
+                    const isOutOfStock = product.is_out_of_stock;
+                    const cardClasses = isOutOfStock ? 'opacity-60' : '';
+                    const addToCartClasses = isOutOfStock ? 'bg-gray-400 cursor-not-allowed' : 'bg-lime-500 hover:bg-lime-600';
+                    const addToCartText = isOutOfStock ? 'Out of Stock' : 'Add to Cart';
+                    const imageUrl = product.image_url || IMAGE_PLACEHOLDER;
+
+                    const productElement = document.createElement('div');
+                    productElement.className = `bg-white p-4 rounded-lg shadow-md flex flex-col ${cardClasses}`;
+                    productElement.innerHTML = `
+                        <div class="relative">
+                             <img src="${imageUrl}" onerror="this.src='${IMAGE_PLACEHOLDER}'" alt="${product.name}" class="w-full h-32 object-cover rounded-lg mb-4 ${isOutOfStock ? 'grayscale' : ''}">
+                             ${isOutOfStock ? `<span class="absolute top-2 right-2 px-2 py-1 text-xs font-semibold rounded-full bg-red-500 text-white">Out of Stock</span>` : ''}
+                        </div>
+                        <h3 class="font-medium text-lg">${product.name}</h3>
+                        <p class="text-gray-600 text-sm mb-1">${product.category}</p>
+                        <p class="text-xs text-gray-500 mb-2">by ${product.farmer_name}</p>
+                        <div class="flex items-center space-x-1 text-yellow-500">
+                            <span>${ratingStars}</span>
+                            <span class="text-sm text-gray-500">(${product.review_count} reviews)</span>
+                        </div>
+                        <div class="flex mt-auto space-x-2 pt-4">
+                            <button class="view-details-btn flex-1 px-4 py-2 bg-gray-200 text-gray-700 rounded-full text-sm font-semibold hover:bg-gray-300 transition duration-200" data-product-id="${product.id}">Details</button>
+                            <button class="add-to-cart-btn flex-1 px-4 py-2 text-white rounded-full text-sm font-semibold transition duration-200 ${addToCartClasses}" data-product-id="${product.id}" data-product-name="${product.name}" data-product-price="${product.price}" ${isOutOfStock ? 'disabled' : ''}>${addToCartText}</button>
+                        </div>
+                    `;
+                    productsList.appendChild(productElement);
+                });
+                attachProductEventListeners();
+            } catch (error) {
+                console.error("Failed to fetch products:", error);
+                productsList.innerHTML = `<p class="text-center text-red-500">Failed to load products.</p>`;
+            }
+        }
+
+        function attachProductEventListeners() {
+            document.querySelectorAll('.view-details-btn').forEach(button => {
+                button.addEventListener('click', async (e) => {
+                    selectedProductId = e.target.dataset.productId;
+                    await renderProductDetails(selectedProductId);
+                    productDetailsModal.style.display = 'flex';
+                });
+            });
+            document.querySelectorAll('.add-to-cart-btn').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    if (e.target.disabled) return;
+                    if (!isLoggedIn) {
+                        setStatusMessage(loginMessage, "Please log in to add to cart.", true);
+                        return;
+                    }
+                    const product = {
+                        id: e.target.dataset.productId,
+                        name: e.target.dataset.productName,
+                        price: parseFloat(e.target.dataset.productPrice)
+                    };
+                    cart.push(product);
+                    renderCart();
+                });
+            });
+            document.querySelectorAll('.stock-toggle-btn').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    const productId = e.target.dataset.productId;
+                    toggleStockStatus(productId);
+                });
+            });
+        }
+
+        async function renderProductDetails(productId) {
+            try {
+                const productResponse = await fetch(`${BASE_URL}/api/products`);
+                const allProducts = await productResponse.json();
+                const product = allProducts.find(p => p.id == productId);
+
+                if (product) {
+                    const imageUrl = product.image_url || IMAGE_PLACEHOLDER;
+                    productDetailsName.textContent = product.name;
+                    productDetailsFarmer.textContent = `by ${product.farmer_name}`;
+                    productDetailsImage.src = imageUrl;
+                    productDetailsImage.alt = product.name;
+                    productDetailsImage.onerror = () => { productDetailsImage.src = IMAGE_PLACEHOLDER; };
+                    productDetailsDescription.textContent = product.description;
+                    productDetailsPrice.textContent = `$${product.price.toFixed(2)}`;
+                    
+                    const ratingStars = '★'.repeat(Math.round(product.average_rating)) + '☆'.repeat(5 - Math.round(product.average_rating));
+                    productDetailsRating.innerHTML = `<span class="text-yellow-500">${ratingStars}</span><span class="text-sm text-gray-500 ml-1">(${product.review_count} reviews)</span>`;
+                    
+                    if (currentUserRole === 'customer') {
+                        addReviewSection.classList.remove('hidden');
+                    } else {
+                        addReviewSection.classList.add('hidden');
+                    }
+                    
+                    const reviewsResponse = await fetch(`${BASE_URL}/api/reviews/${productId}`);
+                    const reviews = await reviewsResponse.json();
+                    reviewsList.innerHTML = '';
+                    if (reviews.length === 0) {
+                        reviewsList.innerHTML = `<p class="text-center text-gray-500">No reviews yet. Be the first!</p>`;
+                    } else {
+                        reviews.forEach(review => {
+                            const reviewElement = document.createElement('div');
+                            reviewElement.className = "bg-gray-100 p-3 rounded-lg border-l-2 border-yellow-400 mb-2";
+                            reviewElement.innerHTML = `
+                                <p class="font-bold">${review.username}</p>
+                                <p class="text-sm text-yellow-500">Rating: ${'★'.repeat(review.rating)}</p>
+                                <p class="text-sm mt-1">${review.comment}</p>
+                                <p class="text-xs text-gray-400 mt-1">${new Date(review.timestamp).toLocaleDateString()}</p>
+                            `;
+                            reviewsList.appendChild(reviewElement);
+                        });
+                    }
+
+                }
+            } catch (error) {
+                console.error("Failed to fetch product details:", error);
+                productDetailsName.textContent = "Error Loading Product";
+                productDetailsDescription.textContent = "Could not load product details. Please try again.";
+                reviewsList.innerHTML = `<p class="text-center text-red-500">Failed to load reviews.</p>`;
+            }
+        }
+        
+        // Review submission
+        for (let i = 0; i < reviewRatingStars.length; i++) {
+            reviewRatingStars[i].addEventListener('click', () => {
+                const rating = i + 1;
+                reviewRatingInput.value = rating;
+                for (let j = 0; j < reviewRatingStars.length; j++) {
+                    if (j < rating) {
+                        reviewRatingStars[j].classList.remove('text-gray-400');
+                        reviewRatingStars[j].classList.add('text-yellow-400');
+                    } else {
+                        reviewRatingStars[j].classList.remove('text-yellow-400');
+                        reviewRatingStars[j].classList.add('text-gray-400');
+                    }
+                }
+            });
+        }
+        
+        submitReviewBtn.addEventListener('click', async () => {
+            const rating = reviewRatingInput.value;
+            const comment = reviewCommentInput.value.trim();
+
+            if (!rating || !comment) {
+                setStatusMessage(reviewMessage, "Please provide a rating and a comment.", true);
+                return;
+            }
+
+            try {
+                const response = await fetch(`${BASE_URL}/api/reviews/add`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        productId: selectedProductId,
+                        userId: currentUserId,
+                        rating: parseInt(rating),
+                        comment: comment
+                    })
+                });
+                const result = await response.json();
+                if (response.ok) {
+                    setStatusMessage(reviewMessage, result.message, false);
+                    reviewRatingInput.value = '';
+                    reviewCommentInput.value = '';
+                    for (let star of reviewRatingStars) {
+                        star.classList.remove('text-yellow-400');
+                        star.classList.add('text-gray-400');
+                    }
+                    await renderProductDetails(selectedProductId);
+                } else {
+                    setStatusMessage(reviewMessage, result.message, true);
+                }
+            } catch (error) {
+                console.error("Failed to submit review:", error);
+                setStatusMessage(reviewMessage, "An error occurred.", true);
+            }
+        });
+
+        function renderCart() {
+            cartItemsList.innerHTML = '';
+            let total = 0;
+            if (cart.length === 0) {
+                cartEmptyMessage.classList.remove('hidden');
+            } else {
+                cartEmptyMessage.classList.add('hidden');
+                cart.forEach(item => {
+                    const itemElement = document.createElement('div');
+                    itemElement.className = "flex justify-between items-center";
+                    itemElement.innerHTML = `<span>${item.name}</span><span class="font-medium">$${item.price.toFixed(2)}</span>`;
+                    cartItemsList.appendChild(itemElement);
+                    total += item.price;
+                });
+            }
+            cartTotalDisplay.textContent = `$${total.toFixed(2)}`;
+            cartItemCount.textContent = cart.length;
+        }
+
+        clearCartBtn.addEventListener('click', () => {
+            cart = [];
+            renderCart();
+        });
+
+        checkoutBtn.addEventListener('click', () => {
+            if (cart.length === 0) {
+                setStatusMessage(loginMessage, "Your cart is empty!", true);
+                return;
+            }
+            console.log("Checking out:", cart);
+            cart = [];
+            renderCart();
+            document.getElementById('cart-modal').style.display = 'none';
+            setStatusMessage(loginMessage, "Order placed successfully!", false);
+        });
+
+        window.onload = () => {
+            updateUI();
+        };
+    </script>
+</body>
+</html>
